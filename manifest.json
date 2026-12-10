@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "AI Updates Dashboard",
+  "version": "3.2.1",
+  "description": "Once a day when Chrome opens, collects the latest updates from Claude, OpenAI, DeepSeek and more. Click Explain to have an AI read the page and explain it simply.",
+  "permissions": ["storage", "alarms", "clipboardWrite"],
+  "host_permissions": [
+    "https://raw.githubusercontent.com/*",
+    "https://code.claude.com/*",
+    "https://claude.com/*",
+    "https://www.claude.com/*",
+    "https://www.anthropic.com/*",
+    "https://anthropic.com/*",
+    "https://openai.com/*",
+    "https://developers.openai.com/*",
+    "https://openrss.org/*",
+    "https://api-docs.deepseek.com/*",
+    "https://deepmind.google/*",
+    "https://api.anthropic.com/*",
+    "https://api.openai.com/*",
+    "https://api.deepseek.com/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.telegram.org/*",
+    "https://ntfy.sh/*"
+  ],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Open AI Updates dashboard" },
+  "options_ui": { "page": "settings.html", "open_in_tab": true },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

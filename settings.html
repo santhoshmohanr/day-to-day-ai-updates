@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Updates settings</title>
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="titles">
+      <p class="eyebrow"><a href="dashboard.html">← Back to dashboard</a></p>
+      <h1>Settings</h1>
+    </div>
+    <button id="saveTop" class="primary">Save settings</button>
+  </header>
+
+  <section class="panel">
+    <h2>AI providers</h2>
+    <p class="muted">When you click Explain, the extension tries these in order, top to bottom. It skips a provider that has hit the daily cap you set, or that reports it is out of free quota or balance, and moves to the next one. Keys are stored only in this browser, and each key is sent only to its own provider.</p>
+    <div id="providers"></div>
+    <div class="actions"><button id="resetUsage">Reset today's request counters</button><span id="resetMsg" class="muted" role="status"></span></div>
+  </section>
+
+  <section class="panel">
+    <h2>Phone alerts</h2>
+    <p class="muted">After the daily fetch, updates the AI rates as important are sent to your phone with a one-line summary and the link. This happens when Chrome opens that day. It needs an AI key above, because the rating is what picks the important ones.</p>
+    <div class="phone-grid">
+      <label>Send alerts with
+        <select id="phoneVia">
+          <option value="off">Off</option>
+          <option value="telegram">Telegram (your own private bot)</option>
+          <option value="ntfy">ntfy (free push app)</option>
+        </select>
+      </label>
+      <label>Send updates rated at least
+        <select id="minImp">
+          <option value="5">5 (must-know only)</option>
+          <option value="4">4 (important)</option>
+          <option value="3">3 (useful)</option>
+        </select>
+      </label>
+      <label class="row"><input type="checkbox" id="incBriefing"> Include the daily briefing in the message</label>
+    </div>
+
+    <div id="tgBox" class="phone-box" hidden>
+      <div class="phone-grid">
+        <label>Bot token
+          <input id="tgToken" type="password" autocomplete="off" placeholder="123456:ABC...">
+        </label>
+        <label>Your chat ID
+          <div class="keyrow"><input id="tgChat" type="text" autocomplete="off" placeholder="e.g. 987654321"><button id="findChat" type="button" class="mini">Find it for me</button></div>
+        </label>
+      </div>
+      <p class="muted">Setup: in Telegram open <strong>@BotFather</strong> (blue badge), send <code>/newbot</code>, and copy the token it gives you. Then open your new bot and press <strong>Start</strong>. Paste the token here and click "Find it for me". Messages go only to that one chat.</p>
+      <p id="findMsg" class="muted" role="status"></p>
+    </div>
+
+    <div id="ntfyBox" class="phone-box" hidden>
+      <label>ntfy topic (anyone who knows the name can read it, so keep it random)
+        <div class="keyrow"><input id="ntfyTopic" type="text" autocomplete="off"><button id="genTopic" type="button" class="mini">Generate</button></div>
+      </label>
+      <p class="muted">Install the ntfy app on your phone and subscribe to this exact topic.</p>
+    </div>
+
+    <div class="actions"><button id="testPhone" type="button">Send a test message</button><span id="phoneMsg" class="muted" role="status"></span></div>
+  </section>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>What matters to you</h2>
+      <label>Describe your priorities in your own words. The AI uses them to rate importance and tailor explanations.
+        <textarea id="interests" rows="4" placeholder="Example: I build apps with AI APIs, so pricing changes, deprecations and new models matter most."></textarea>
+      </label>
+      <label class="row"><input type="checkbox" id="autoRate"> Rate importance after each daily fetch (1 request per 12 updates)</label>
+      <label class="row"><input type="checkbox" id="briefingOn"> Write a short daily briefing (1 request per day)</label>
+      <label class="row"><input type="checkbox" id="openOnFetch"> Open the dashboard after the daily fetch</label>
+      <div class="grid2">
+        <label>Updates per source
+          <input id="perSource" type="number" min="1" max="10">
+        </label>
+        <label>Ignore anything older than (days)
+          <input id="maxAge" type="number" min="1" max="365">
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Sources</h2>
+      <div id="sourceList"></div>
+      <label>Custom feeds, one per line as <code>Name | https://site/feed.xml</code>
+        <textarea id="custom" rows="3"></textarea>
+      </label>
+    </section>
+  </div>
+
+  <div class="actions"><button id="save" class="primary">Save settings</button></div>
+  <p id="saveMsg" class="muted" role="status"></p>
+</div>
+<script src="sources.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>
