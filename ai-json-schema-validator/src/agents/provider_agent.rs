@@ -58,7 +58,6 @@ pub async fn validate_provider(
     let agent_duration = agent_start.elapsed();
     match &agent_execution {
         Ok(res) => {
-
             tracing::info!("-------------------------AI Agent Metrics -------------------");
             let usage = res.usage;
             tracing::info!(
@@ -73,7 +72,6 @@ pub async fn validate_provider(
                 usage.cached_input_tokens,
             );
             tracing::info!("---------------------------------------------------------");
-
         }
         Err(_) => {}
     }

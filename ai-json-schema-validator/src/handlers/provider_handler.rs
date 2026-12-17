@@ -41,15 +41,22 @@ pub async fn validate_provider(
     )
     .await
     .map_err(|error| {
-        tracing::error!(
-            error = %error,
-            "Provider validation agent failed"
-        );
+        let error_message = error
+            .chain()
+            .find_map(|cause| {
+                let message = cause.to_string();
+                serde_json::from_str::<serde_json::Value>(&message)
+                    .ok()?
+                    .get("error")?
+                    .get("message")?
+                    .as_str()
+                    .map(String::from)
+            })
+            .unwrap_or_else(|| error.to_string());
 
-        (
-            StatusCode::BAD_GATEWAY,
-            "Provider validation could not be completed".to_string(),
-        )
+        tracing::error!("{}", error_message);
+
+        (StatusCode::BAD_GATEWAY, error_message)
     })?;
 
     Ok(Json(result))
