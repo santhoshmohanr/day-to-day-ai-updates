@@ -37,7 +37,7 @@ Responsibilities:
 - Check model availability.
 - Return structured validation results to the Chrome extension.
 
-**Execution:** Refer to [`ai-json-schema-validator/README.md`](ai-json-schema-validator/README.md) for prerequisites, configuration, and execution instructions.
+**Execution:** Refer to [`ai-json-schema-validator/README.md`](ai-json-schema-validator/Readme.md) for prerequisites, configuration, and execution instructions.
 
 ### 2. ai-updates-ui-plugin
 
@@ -53,7 +53,7 @@ Responsibilities:
 - Send important updates through Telegram and ntfy.
 - Integrate with the Rust backend for AI provider validation.
 
-**Execution:** Refer to [`ai-updates-ui-plugin/README.md`](ai-updates-ui-plugin/README.md) for installation, configuration, and execution instructions.
+**Execution:** Refer to [`ai-updates-ui-plugin/README.md`](ai-updates-ui-plugin/Readme.md) for installation, configuration, and execution instructions.
 
 ## Technology Stack
 
