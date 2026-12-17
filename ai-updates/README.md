@@ -1,4 +1,4 @@
-# AI Updates Dashboard (Chrome extension) v3.2
+# AI Updates Dashboard (Chrome extension) v3.5
 
 Once a day, when Chrome opens, it collects the latest updates from Claude/Anthropic, OpenAI, DeepSeek and
 Google DeepMind and shows them in a dashboard. Click Explain on any update and an AI reads the page and
@@ -8,6 +8,25 @@ explains it in plain language.
 1. chrome://extensions, turn on Developer mode, Load unpacked, choose this folder
    (if upgrading from v1, click the reload arrow on the extension instead).
 2. The dashboard opens. Click Settings (top right) and add at least one API key.
+
+## New in v3.5: Test this key calls your own backend
+- Settings > **Provider test service**: **Test this key** POSTs `{provider, api_key, model}` to your backend
+  (default `http://127.0.0.1:3000/api/v1/providers/test`). The backend does all validation and checks the key with the
+  AI provider; the extension does neither.
+- HTTP status other than 200 -> shows the error text. HTTP 200 and `success: true` -> the provider, key and model are
+  **added to the tool** straight away (marked Verified). `success: false` -> shows the message.
+- Only addresses on localhost / 127.0.0.1 are accepted, because the key is sent there.
+- Contract and a stand-in server: `BACKEND.md`, `tools/mock-backend.py`. Untick the box to go back to the built-in
+  format check plus a direct provider test.
+
+## New in v3.3: schema validation on the Settings page
+- Each provider's **API key (token)** and **model name** are checked against a schema (`schema.js`, a small
+  hand-written validator that works inside Chrome extensions). Hints appear as you type.
+- **Test this key** is now two steps: (1) format check, (2) live call. If step 1 finds a real problem
+  (empty, too short, spaces, quote marks, bad model characters), no request is sent. Unusual prefixes such as a
+  Gemini key not starting with AIza are advice only, so the test can still run.
+- **Save** is blocked only by real format errors.
+- `schema.js` (`validateSchema`) is reusable for checking AI JSON replies.
 
 ## New in v3.2
 - **Big pop-up for the AI explanation.** Click Explain and a large window opens over the dashboard: loading state,

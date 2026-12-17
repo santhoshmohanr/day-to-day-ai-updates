@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AI Updates Dashboard",
-  "version": "3.2.1",
+  "version": "3.5.0",
   "description": "Once a day when Chrome opens, collects the latest updates from Claude, OpenAI, DeepSeek and more. Click Explain to have an AI read the page and explain it simply.",
   "permissions": ["storage", "alarms", "clipboardWrite"],
   "host_permissions": [
@@ -21,7 +21,9 @@
     "https://api.deepseek.com/*",
     "https://generativelanguage.googleapis.com/*",
     "https://api.telegram.org/*",
-    "https://ntfy.sh/*"
+    "https://ntfy.sh/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
   ],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "background": { "service_worker": "background.js" },

@@ -1,0 +1,7 @@
+# Ignore all .env files in root and subdirectories
+.env
+**/.env
+
+# Ignore all target directories
+/target/
+**/target/

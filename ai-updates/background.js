@@ -1,4 +1,4 @@
-importScripts("sources.js", "ai.js");
+importScripts("sources.js", "schema.js", "ai.js");
 
 let running = false;
 const store = { get: k => chrome.storage.local.get(k), set: o => chrome.storage.local.set(o), remove: k => chrome.storage.local.remove(k) };
@@ -22,6 +22,7 @@ chrome.runtime.onMessage.addListener((msg, _s, send) => {
     explain: () => explainItem(msg.id),
     prompt: () => buildChatPrompt(msg.id),
     test: () => testProvider(msg.id, msg.cfg),
+    backendTest: () => backendTest(msg.id, msg.cfg, msg.backend),
     ask: () => askItem(msg.id, msg.question),
     quiz: () => quizItem(msg.id),
     phoneTest: () => testPhone(msg.cfg),
@@ -417,17 +418,62 @@ async function rateImportance(items, settings) {
 
 // ---------- test a key from the settings page ----------
 async function testProvider(id, cfg) {
-  if (!PROVIDERS[id] || !cfg || !cfg.apiKey) return { ok: false, message: "Enter a key first." };
-  const c = { apiKey: cfg.apiKey, model: cfg.model || PROVIDERS[id].model };
+  if (!PROVIDERS[id] || !cfg || !cfg.apiKey) return { ok: false, stage: "schema", message: "Enter a key first." };
+  const vals = { apiKey: String(cfg.apiKey).trim(), model: String(cfg.model || PROVIDERS[id].model).trim() };
+  // Built-in format check, then a live call to the provider (used only when your backend is switched off).
+  const errs = validateSchema(providerSchema(id), vals).filter(i => i.level === "error");
+  if (errs.length) return { ok: false, stage: "schema", message: "Format problem, nothing was sent. " + errs.map(i => i.message).join(" ") };
   try {
-    const text = await CALLERS[id](c, "Reply with the single word OK.", "Say OK.", false);
-    return { ok: true, message: "Works. The model replied: " + clip(text.trim(), 40) };
+    const text = await CALLERS[id]({ apiKey: vals.apiKey, model: vals.model }, "Reply with the single word OK.", "Say OK.", false);
+    return { ok: true, stage: "api", message: "Works. The model replied: " + clip(text.trim(), 40) };
   } catch (e) {
-    const kind = e.kind === "auth" ? "Key rejected: " : e.kind === "quota" ? "Reached a limit or out of balance: " : "Failed: ";
-    return { ok: false, message: kind + e.message };
+    const modelProblem = e.status === 404 || (/model/i.test(e.message) && /not found|does not exist|not supported|invalid/i.test(e.message));
+    const kind = e.kind === "auth" ? "Key rejected by " + PROVIDERS[id].label + ": "
+      : e.kind === "quota" ? "Reached a limit or out of balance: "
+      : modelProblem ? "Model name not accepted: " : "Failed: ";
+    return { ok: false, stage: "api", message: kind + e.message };
   }
 }
 
+// Your backend does ALL the checking (input validation and the call to the AI provider).
+// The extension only sends {provider, api_key, model} and reads the answer:
+//   HTTP status other than 200  -> error, the body text is the message
+//   HTTP 200 and success:true   -> OK
+//   HTTP 200 and success:false  -> error, "message" explains
+async function backendTest(id, cfg, backend) {
+  const fail = (message, extra) => ({ ok: false, message, ...(extra || {}) });
+  const url = String((backend && backend.url) || "").trim();
+  const secs = Number(backend && backend.timeoutSec) || 30;
+  // Only the address is checked (the key must never leave this computer for another host).
+  const cfgErrs = validateSchema(BACKEND_SETTINGS_SCHEMA, { url, timeoutSec: secs }).filter(i => i.level === "error");
+  if (cfgErrs.length) return fail("Backend settings need fixing, nothing was sent. " + cfgErrs.map(i => i.message).join(" "));
+  const body = { provider: id, api_key: String((cfg && cfg.apiKey) || "").trim(), model: String((cfg && cfg.model) || "").trim() };
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), secs * 1000);
+  let res, raw;
+  try {
+    res = await fetch(url, { method: "POST", signal: ctl.signal, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    raw = await res.text();
+  } catch (e) {
+    return fail(e.name === "AbortError"
+      ? "Your backend did not answer within " + secs + " seconds."
+      : "Could not reach your backend at " + url + ". Is it running?");
+  } finally { clearTimeout(timer); }
+
+  let data = null;
+  try { data = JSON.parse(raw); } catch (e) { /* plain text */ }
+
+  if (res.status !== 200) {
+    let text = (data && typeof data === "object" && (typeof data.message === "string" ? data.message : typeof data.error === "string" ? data.error : "")) || String(raw || "").trim();
+    return fail(clip(text, 500) || "The backend replied with an empty error.", { httpStatus: res.status });
+  }
+  if (data === null) return fail("The backend replied with something that is not JSON.", { httpStatus: 200 });
+  const issues = validateSchema(BACKEND_RESPONSE_SCHEMA, data).filter(i => i.level === "error");
+  if (issues.length) return fail("The backend replied in an unexpected format. " + issues.map(i => i.message).join(" "), { httpStatus: 200 });
+  const details = { authenticationValid: data.authentication_valid, modelAvailable: data.model_available };
+  if (data.success !== true) return fail(clip(data.message || "The backend reported a failure.", 500), { httpStatus: 200, ...details });
+  return { ok: true, httpStatus: 200, message: clip(data.message || "Verified by your backend.", 500), provider: data.provider, model: data.model, ...details };
+}
 
 // ---------- daily briefing ----------
 async function writeBriefing(items, settings) {

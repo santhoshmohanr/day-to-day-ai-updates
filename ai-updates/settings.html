@@ -25,6 +25,40 @@
   </section>
 
   <section class="panel">
+    <h2>Provider test service (your backend)</h2>
+    <p class="muted">When this is on, <strong>Test this key</strong> sends the provider, API key and model to your backend, which does all the validation and checks the key with the AI provider. The extension does no checks of its own and does not call the AI provider. If your backend says success, the provider, key and model are added to the tool straight away. The key is only ever sent to an address on this computer. While this is on, the built-in format hints and the save check for keys are turned off.</p>
+    <label class="row"><input type="checkbox" id="backendOn"> Test keys with my backend</label>
+    <div class="grid2">
+      <label>Backend endpoint (the extension sends a POST here)
+        <input id="backendUrl" type="text" autocomplete="off" placeholder="http://127.0.0.1:3000/api/v1/providers/test">
+        <p id="backendMsg" class="fieldmsg" aria-live="polite"></p>
+      </label>
+      <label>Wait up to (seconds)
+        <input id="backendTimeout" type="number" min="1" max="120">
+      </label>
+    </div>
+    <details class="contract-box">
+      <summary>What the extension sends and how it reads the answer</summary>
+<pre class="contract">Request  (POST, JSON)
+{ "provider": "openai", "api_key": "...", "model": "gpt-4o-mini" }
+
+HTTP status other than 200  ->  error. The reply text is shown, for example:
+  API key cannot be empty
+  Model name cannot be empty
+
+HTTP 200 and "success": true  ->  OK. The provider is added to the tool.
+{ "success": true, "provider": "openai", "model": "gpt-4o-mini",
+  "authentication_valid": true, "model_available": true,
+  "message": "provider configuration verified successfully" }
+
+HTTP 200 and "success": false  ->  error. "message" is shown.
+{ "success": false, "provider": "openai", "model": "gpt-4o-mini2",
+  "authentication_valid": true, "model_available": false,
+  "message": "API key is valid, but the requested model was not found" }</pre>
+    </details>
+  </section>
+
+  <section class="panel">
     <h2>Phone alerts</h2>
     <p class="muted">After the daily fetch, updates the AI rates as important are sent to your phone with a one-line summary and the link. This happens when Chrome opens that day. It needs an AI key above, because the rating is what picks the important ones.</p>
     <div class="phone-grid">
@@ -100,6 +134,7 @@
   <p id="saveMsg" class="muted" role="status"></p>
 </div>
 <script src="sources.js"></script>
+<script src="schema.js"></script>
 <script src="settings.js"></script>
 </body>
 </html>

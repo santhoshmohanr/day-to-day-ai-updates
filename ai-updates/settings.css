@@ -35,3 +35,24 @@
 .phone-box .keyrow { display: flex; gap: 8px; align-items: center; }
 .phone-box .keyrow input { flex: 1; margin-top: 0; min-width: 0; }
 select { width: 100%; margin-top: 4px; padding: 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
+
+/* format checks and the two-step test */
+:root { --warn: #8a5a00; }
+@media (prefers-color-scheme: dark) { :root { --warn: #ffd23f; } }
+.fieldmsg { margin: 4px 0 0; font-size: 12.5px; min-height: 0; }
+.fieldmsg:empty { display: none; }
+.fieldmsg.bad { color: var(--alert); }
+.fieldmsg.warn { color: var(--warn); }
+.fieldmsg.good { color: var(--ok); }
+input[aria-invalid="true"] { border-color: var(--alert); }
+.testres { flex-basis: 100%; font-size: 13px; }
+.testres div { margin-top: 2px; }
+.testres .muted { margin: 2px 0 0; }
+.warnc { color: var(--warn); }
+
+/* local agent */
+.contract-box { margin-top: 10px; }
+.contract { margin: 8px 0 0; padding: 12px 14px; background: var(--panel2); border: 1px solid var(--rule); border-radius: 8px; overflow: auto; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+
+.verified { font-size: 12px; font-weight: 650; color: var(--ok); border: 1px solid var(--ok); border-radius: 999px; padding: 0 8px; }
+.verified[hidden] { display: none; }

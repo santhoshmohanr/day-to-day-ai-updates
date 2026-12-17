@@ -57,6 +57,8 @@ const DEFAULT_SETTINGS = {
   interests: "",        // what matters to you; used to rate importance and tailor explanations
   autoRate: true,       // rate importance with AI after each daily fetch
   briefing: true,       // write one short daily briefing (1 AI request per day)
+  // Your own backend that tests a provider, key and model (validation and provider check). On by default.
+  backend: { enabled: true, url: "http://127.0.0.1:3000/api/v1/providers/test", timeoutSec: 30 },
   phone: { via: "off", tgToken: "", tgChat: "", ntfyTopic: "", minImportance: 4, includeBriefing: true },
   openOnFetch: true,
   perSource: 4,
@@ -83,6 +85,7 @@ function mergeSettings(s) {
   if (!s.providers && s.apiKey) out.providers.claude.apiKey = s.apiKey;
   out.order = normalizeOrder(s.order);
   out.phone = { ...DEFAULT_SETTINGS.phone, ...(s.phone || {}) };
+  out.backend = { ...DEFAULT_SETTINGS.backend, ...(s.backend || {}) };
   return out;
 }
 
