@@ -5,10 +5,8 @@ A lightweight local service built with **Rust** that validates AI provider confi
 The service accepts an AI provider, API key, and model name. It validates the input, verifies the API key directly with the AI provider, and checks whether the requested model is available.
 
 > **Folder:** `ai-json-schema-validator`  
-> **Companion project:** `ai-updates` (Chrome extension)
+> **Companion project:** `ai-updates-ui-plugin` (Chrome extension)
 
-> [!NOTE]
-> Sections marked **TODO** contain implementation details that need to be confirmed and updated by the project maintainer.
 
 ---
 
@@ -218,7 +216,7 @@ Returns a structured result indicating whether the provider configuration is val
 
 - Rust toolchain (Cargo).
 - Internet connectivity to access AI provider APIs.
-- update OpenAI API into the .env file.
+- update OpenAI API Token, Model Name into the .env file.
 
 ### Run Locally
 
