@@ -218,13 +218,14 @@ Returns a structured result indicating whether the provider configuration is val
 
 - Rust toolchain (Cargo).
 - Internet connectivity to access AI provider APIs.
-- A valid API key from a supported provider.
+- update OpenAI API into the .env file.
 
 ### Run Locally
 
 ```bash
 cd ai-json-schema-validator
 
+cargo build
 cargo run --release
 ```
 
@@ -405,42 +406,6 @@ HTTP Response
 ```
 
 ---
-
-## Testing
-
-Run the Rust test suite:
-
-```bash
-cargo test
-```
-
-**TODO:** Confirm test coverage and add provider mocking where appropriate.
-
-### Recommended Test Cases
-
-| Test Case | Expected Result |
-|---|---|
-| Empty API key | Input validation error |
-| Empty model name | Input validation error |
-| Valid API key and model | Validation success |
-| Valid API key with unknown model | Authentication success, model unavailable |
-| Invalid API key | Authentication failure |
-| Unsupported provider | Provider validation error |
-| Provider timeout | Appropriate timeout error |
-| Invalid JSON request | Request parsing error |
-
----
-
-## Future Improvements
-
-- [ ] Standardize error responses using a common JSON structure.
-- [ ] Add a `GET /health` endpoint to check backend availability.
-- [ ] Complete integration for OpenAI, Gemini, DeepSeek, and Claude.
-- [ ] Add unit tests and integration tests.
-- [ ] Introduce mocked provider APIs for testing without real API keys.
-- [ ] Improve provider-specific error handling.
-- [ ] Add configurable request timeouts.
-- [ ] Add structured logging and request tracing without exposing credentials.
 
 ### Suggested Standard Error Response
 
